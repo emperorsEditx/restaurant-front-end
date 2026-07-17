@@ -4,12 +4,22 @@
 import { useState } from 'react';
 import { Minus, Plus } from 'iconoir-react';
 
-export default function QuantitySelector({ initial = 1, onChange }: { initial?: number; onChange?: (qty: number) => void }) {
-  const [quantity, setQuantity] = useState(initial);
+export default function QuantitySelector({
+  initial = 1,
+  value,
+  onChange,
+}: {
+  initial?: number;
+  value?: number;
+  onChange?: (qty: number) => void;
+}) {
+  const [internal, setInternal] = useState(initial);
+  // Controlled when `value` is provided, otherwise falls back to internal state.
+  const quantity = value ?? internal;
 
   const update = (delta: number) => {
     const newQty = Math.max(1, quantity + delta);
-    setQuantity(newQty);
+    if (value === undefined) setInternal(newQty);
     onChange?.(newQty);
   };
 

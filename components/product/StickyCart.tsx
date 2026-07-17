@@ -1,26 +1,15 @@
 // components/product/StickyCart.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { MenuItem } from '@/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import QuantitySelector from './QuantitySelector';
-import { ShoppingBag, Heart } from 'iconoir-react';
-import { useCart } from '@/components/cart/CartProvider';
+import { ShoppingBag } from 'iconoir-react';
 
 export default function StickyCart({ item }: { item: MenuItem }) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  const { addItem } = useStickyCart();
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 1024);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
 
   const total = item.price * quantity;
 
@@ -28,18 +17,11 @@ export default function StickyCart({ item }: { item: MenuItem }) {
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
     try {
-      addItem({
-        productSlug: item.slug,
-        name: item.name,
-        image: item.image,
-        category: item.category,
-        basePrice: item.price,
-        quantity,
-        selectedOptions: [],
-        notes: "",
-      })
+      // Delegate to ProductActions so the current customization (extras /
+      // removed ingredients) is included instead of a plain item.
+      window.dispatchEvent(new CustomEvent('product-add-to-cart', { detail: { quantity } }));
     } catch (e) {
-      console.error('Add to cart failed', e)
+      console.error('Add to cart failed', e);
     }
   };
 
@@ -54,7 +36,7 @@ export default function StickyCart({ item }: { item: MenuItem }) {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="text-xl font-black text-primary">{total.toFixed(2)}€</span>
-            <QuantitySelector onChange={setQuantity} />
+            <QuantitySelector value={quantity} onChange={setQuantity} />
           </div>
           <motion.button
             whileTap={{ scale: 0.95 }}
@@ -73,13 +55,4 @@ export default function StickyCart({ item }: { item: MenuItem }) {
       </motion.div>
     </AnimatePresence>
   );
-}
-
-// Hook cart functions
-function useStickyCart() {
-  try {
-    return useCart()
-  } catch (e) {
-    return { addItem: () => {}, removeItem: () => {}, state: { items: [] }, subtotal: 0 } as any
-  }
 }

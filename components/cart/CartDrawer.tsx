@@ -26,6 +26,16 @@ export default function CartDrawer() {
     return () => window.removeEventListener('open-cart', onOpen as EventListener)
   }, [])
 
+  // lock the background from scrolling while the drawer is open
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
   const itemCount = state.items.reduce((s, i) => s + i.quantity, 0)
 
   return (
@@ -41,7 +51,19 @@ export default function CartDrawer() {
 
       <AnimatePresence>
         {open && (
+          <motion.div
+            key="cart-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+            aria-hidden="true"
+          />
+        )}
+        {open && (
           <motion.aside
+            key="cart-drawer"
             id="cart-drawer"
             initial={{ x: 300, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -78,11 +100,14 @@ export default function CartDrawer() {
                           {it.selectedOptions && it.selectedOptions.length > 0 && (
                             <div className="text-xs text-white/60">{it.selectedOptions.map(o => o.name).join(', ')}</div>
                           )}
+                          {it.notes && (
+                            <div className="text-xs text-white/40">Without: {it.notes}</div>
+                          )}
                         </div>
                         <div className="font-bold">{((it.basePrice + (it.selectedOptions || []).reduce((a,b)=>a+b.price,0)) * it.quantity).toFixed(2)}€</div>
                       </div>
                       <div className="mt-2 flex items-center justify-between">
-                        <QuantitySelector initial={it.quantity} onChange={(q) => updateQty(it.id, q)} />
+                        <QuantitySelector value={it.quantity} onChange={(q) => updateQty(it.id, q)} />
                         <button onClick={() => removeItem(it.id)} className="text-sm text-red-400">Remove</button>
                       </div>
                     </div>
@@ -93,6 +118,9 @@ export default function CartDrawer() {
                   <div className="flex justify-between text-sm text-white/70"><span>Subtotal</span><span>{subtotal.toFixed(2)}€</span></div>
                   <div className="flex justify-between text-sm text-white/70"><span>Taxes</span><span>{taxes.toFixed(2)}€</span></div>
                   <div className="flex justify-between text-sm text-white/70"><span>Delivery</span><span>{state.deliveryFee.toFixed(2)}€</span></div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-sm text-white/70"><span>Discount</span><span>-{discount.toFixed(2)}€</span></div>
+                  )}
                   <div className="flex justify-between font-bold"><span>Total</span><span>{total.toFixed(2)}€</span></div>
                   <button
                     onClick={() => { setOpen(false); router.push('/checkout') }}

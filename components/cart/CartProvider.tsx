@@ -79,9 +79,11 @@ export function CartProvider({ children, initialState }: { children: React.React
   // hydrate from localStorage
   useEffect(() => {
     const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = safeParse<CartState>(raw, null as any)
-    if (parsed) {
-      dispatch({ type: "INIT", payload: parsed })
+    const parsed = safeParse<Partial<CartState>>(raw, null as any)
+    // Only trust persisted state that has a valid items array; otherwise fall
+    // back to defaults so a corrupt/tampered value can't break the cart UI.
+    if (parsed && Array.isArray(parsed.items)) {
+      dispatch({ type: "INIT", payload: { ...defaultState, ...parsed, items: parsed.items } })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

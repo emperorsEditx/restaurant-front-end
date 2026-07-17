@@ -248,6 +248,9 @@ export default function CheckoutForm() {
                   {item.selectedOptions?.length ? (
                     <div className="mt-1 text-xs text-white/60">{item.selectedOptions.map((o) => o.name).join(', ')}</div>
                   ) : null}
+                  {item.notes ? (
+                    <div className="mt-1 text-xs text-white/40">Without: {item.notes}</div>
+                  ) : null}
                 </div>
                 <div className="font-semibold">{((item.basePrice + (item.selectedOptions || []).reduce((sum, opt) => sum + opt.price, 0)) * item.quantity).toFixed(2)}€</div>
               </div>
@@ -263,7 +266,9 @@ export default function CheckoutForm() {
           <div className="flex justify-between text-white/70"><span>Subtotal</span><span>{subtotal.toFixed(2)}€</span></div>
           <div className="flex justify-between text-white/70"><span>Delivery fee</span><span>{state.deliveryFee.toFixed(2)}€</span></div>
           <div className="flex justify-between text-white/70"><span>Taxes</span><span>{taxes.toFixed(2)}€</span></div>
-          <div className="flex justify-between text-white/70"><span>Discount</span><span>-{discount.toFixed(2)}€</span></div>
+          {discount > 0 && (
+            <div className="flex justify-between text-white/70"><span>Discount</span><span>-{discount.toFixed(2)}€</span></div>
+          )}
           <div className="flex justify-between text-lg font-bold pt-3"><span>Total</span><span>{total.toFixed(2)}€</span></div>
         </div>
       </aside>
